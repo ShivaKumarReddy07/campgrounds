@@ -1,0 +1,107 @@
+<% layout('layouts/boilerplate') %>
+
+<div id="cluster-map" ></div>
+<div class="container">
+
+<h1 class="mb-4">All Campgrounds</h1>
+
+<div class="container">
+
+    <% for (let campground of campgrounds) { %>
+
+        <div class="card mb-3 shadow-sm">
+            <div class="row g-0">
+
+                <div class="col-md-4">
+
+                    <% if (campground.images && campground.images.length > 0) { %>
+
+                       <img
+    src="https://placehold.co/400x300/png"
+    class="img-fluid"
+    alt="">
+
+                    <% } else if (campground.image) { %>
+
+                        <img
+                            src="<%= campground.image %>"
+                            class="img-fluid w-100"
+                            style="height:250px; object-fit:cover;"
+                            alt="<%= campground.title %>">
+
+                    <% } else { %>
+
+                        <img
+                            src="https://picsum.photos/400/250"
+                            class="img-fluid w-100"
+                            style="height:250px; object-fit:cover;"
+                            alt="No Image">
+
+                    <% } %>
+
+                </div>
+
+                <div class="col-md-8">
+
+                    <div class="card-body">
+
+                        <h5 class="card-title">
+                            <%= campground.title %>
+                        </h5>
+
+                        <p class="card-text">
+                            <%= campground.description %>
+                        </p>
+
+                        <p class="card-text">
+                            <small class="text-muted">
+                                <%= campground.location %>
+                            </small>
+                        </p>
+
+                        <a href="/campgrounds/<%= campground._id %>" class="btn btn-primary">
+                            View Campground
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    <% } %>
+
+</div>
+
+
+</script>
+
+<script src="/javascripts/clusterMap.js"></script>
+
+</div>
+<%- "<script>" %>
+const maptilerApiKey = "<%- process.env.MAPTILER_API_KEY %>";
+const campgrounds = {
+  type: "FeatureCollection",
+  features: <%- JSON.stringify(
+    campgrounds
+      .filter(c => c.geometry)
+      .map(campground => ({
+        type: "Feature",
+        geometry: campground.geometry,
+        properties: {
+          popUpMarkup: `
+            <strong>
+              <a href="/campgrounds/${campground._id}">
+                ${campground.title}
+              </a>
+            </strong>
+          `
+        }
+      }))
+  ) %>
+};
+<%- "</script>" %>
+
+<script src="/javascripts/clusterMap.js"></script>
