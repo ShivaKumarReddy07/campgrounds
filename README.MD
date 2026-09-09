@@ -1,4 +1,4 @@
-# MapCamp
+# Campgrounds
 
 MapCamp is a full-stack campground listing web application built with Node.js, Express, MongoDB, and Passport.js. Users can create, edit, and delete campgrounds, upload images, write reviews, and manage their accounts through secure authentication.
 
