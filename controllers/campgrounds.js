@@ -1,7 +1,6 @@
 const Campground = require('../models/campground');
 const { geocoding } = require('@maptiler/client');
-
-geocoding.config.apiKey = process.env.MAPTILER_API_KEY;
+const { cloudinary } = require('../cloudinary');
 
 module.exports.index = async (req, res) => {
     const campgrounds = await Campground.find({});
@@ -13,12 +12,16 @@ module.exports.renderNewForm = (req, res) => {
 };
 
 module.exports.createCampground = async (req, res, next) => {
-    if (!process.env.MAPTILER_API_KEY) {
+    const apiKey = process.env.MAPTILER_API_KEY;
+    if (!apiKey) {
         req.flash('error', 'MapTiler API key is not configured');
         return res.redirect('/campgrounds/new');
     }
 
-    const geoData = await geocoding.forward(req.body.campground.location, { limit: 1 });
+    const geoData = await geocoding.forward(req.body.campground.location, {
+        limit: 1,
+        apiKey
+    });
 
     if (!geoData.features || geoData.features.length === 0) {
         req.flash('error', 'Could not find that location');
